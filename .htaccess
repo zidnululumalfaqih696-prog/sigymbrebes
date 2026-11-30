@@ -1,0 +1,36 @@
+Options -Indexes
+
+<FilesMatch "(^\.|^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|.*\.(?:sql|sqlite|sqlite3|db|log|bak))$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews
+    </IfModule>
+
+    RewriteEngine On
+
+    RewriteRule ^\.well-known(?:/|$) - [L]
+    RewriteRule ^(?:public/)?storage/.*\.(?:php[0-9]?|phtml|phar)(?:/|$) - [F,NC,L]
+    RewriteRule ^public(?:/|$) - [L]
+    RewriteRule ^storage(?:/(.*))?$ public/storage/$1 [L]
+    RewriteRule ^(?:app|bootstrap|config|database|resources|routes|tests|vendor)(?:/|$) - [F,NC,L]
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    RewriteRule ^$ public/ [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
